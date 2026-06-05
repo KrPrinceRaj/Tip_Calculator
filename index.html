@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tip Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #f3f7fb;
+      color: #1f2937;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(31, 41, 55, 0.12);
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 28px;
+      color: #0f766e;
+    }
+
+    .subtitle {
+      margin-bottom: 24px;
+      text-align: center;
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    button {
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .calculate-btn {
+      background: #0f766e;
+      color: white;
+    }
+
+    .calculate-btn:hover {
+      background: #115e59;
+    }
+
+    .reset-btn {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .reset-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .error {
+      min-height: 20px;
+      margin-top: 14px;
+      color: #dc2626;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 8px;
+      background: #ecfdf5;
+      display: none;
+    }
+
+    .result p {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .result p:last-child {
+      margin-bottom: 0;
+      padding-top: 10px;
+      border-top: 1px solid #bbf7d0;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .amount {
+      color: #0f766e;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px;
+      }
+
+      .calculator {
+        padding: 22px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .buttons {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator">
+    <h1>Tip Calculator</h1>
+    <p class="subtitle">Calculate restaurant tips quickly and accurately.</p>
+
+    <label for="billAmount">Total Bill Amount</label>
+    <input type="number" id="billAmount" placeholder="Enter bill amount" min="0" step="0.01">
+
+    <label for="tipPercent">Tip Percentage</label>
+    <select id="tipPercent">
+      <option value="">Select tip percentage</option>
+      <option value="5">5%</option>
+      <option value="10">10%</option>
+      <option value="15">15%</option>
+      <option value="20">20%</option>
+      <option value="25">25%</option>
+    </select>
+
+    <label for="peopleCount">Number of People</label>
+    <input type="number" id="peopleCount" value="1" min="1" step="1">
+
+    <div class="buttons">
+      <button class="calculate-btn" id="calculateBtn">Calculate Tip</button>
+      <button class="reset-btn" id="resetBtn">Reset</button>
+    </div>
+
+    <p class="error" id="errorMessage"></p>
+
+    <section class="result" id="resultBox">
+      <p>
+        <span>Tip Amount</span>
+        <span class="amount" id="tipAmount">$0.00</span>
+      </p>
+      <p>
+        <span>Total Amount</span>
+        <span class="amount" id="totalAmount">$0.00</span>
+      </p>
+      <p>
+        <span>Tip Per Person</span>
+        <span class="amount" id="tipPerPerson">$0.00</span>
+      </p>
+      <p>
+        <span>Total Per Person</span>
+        <span class="amount" id="totalPerPerson">$0.00</span>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const billAmountInput = document.getElementById('billAmount');
+    const tipPercentSelect = document.getElementById('tipPercent');
+    const peopleCountInput = document.getElementById('peopleCount');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const errorMessage = document.getElementById('errorMessage');
+    const resultBox = document.getElementById('resultBox');
+    const tipAmountText = document.getElementById('tipAmount');
+    const totalAmountText = document.getElementById('totalAmount');
+    const tipPerPersonText = document.getElementById('tipPerPerson');
+    const totalPerPersonText = document.getElementById('totalPerPerson');
+
+    function formatMoney(amount) {
+      return '$' + amount.toFixed(2);
+    }
+
+    function calculateTip() {
+      const billAmount = Number(billAmountInput.value);
+      const tipPercent = Number(tipPercentSelect.value);
+      const peopleCount = Number(peopleCountInput.value);
+
+      errorMessage.textContent = '';
+      resultBox.style.display = 'none';
+
+      if (billAmount <= 0 || tipPercent <= 0 || peopleCount < 1) {
+        errorMessage.textContent = 'Please enter a valid bill, tip percentage, and number of people.';
+        return;
+      }
+
+      const tipAmount = billAmount * (tipPercent / 100);
+      const totalAmount = billAmount + tipAmount;
+      const tipPerPerson = tipAmount / peopleCount;
+      const totalPerPerson = totalAmount / peopleCount;
+
+      tipAmountText.textContent = formatMoney(tipAmount);
+      totalAmountText.textContent = formatMoney(totalAmount);
+      tipPerPersonText.textContent = formatMoney(tipPerPerson);
+      totalPerPersonText.textContent = formatMoney(totalPerPerson);
+      resultBox.style.display = 'block';
+    }
+
+    function resetCalculator() {
+      billAmountInput.value = '';
+      tipPercentSelect.value = '';
+      peopleCountInput.value = '1';
+      errorMessage.textContent = '';
+      resultBox.style.display = 'none';
+    }
+
+    calculateBtn.addEventListener('click', calculateTip);
+    resetBtn.addEventListener('click', resetCalculator);
+  </script>
+</body>
+</html>
